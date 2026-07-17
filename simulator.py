@@ -328,7 +328,7 @@ def live_paper_step(state: dict, notional: float, leverage: int, log=print) -> d
             continue
 
         # Replay all fully-settled epochs since the last ledger event (zero
-        # on a tight poll loop, several after downtime; nothing is dropped).
+        # on a tight poll loop, several after downtime: nothing is dropped).
         _backfill_funding(pos, spot_price, mark_price, log=log)
 
         # Liquidation can't wait for the next epoch boundary: check the

@@ -1,5 +1,5 @@
 """
-tests/test_math.py, Section 8 validation: prove the math before trusting
+tests/test_math.py: Section 8 validation: prove the math before trusting
 any backtest/live-paper output.
 
 Run with:  python -m pytest funding_arb/tests/ -v
