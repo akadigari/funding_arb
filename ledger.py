@@ -1,9 +1,9 @@
 """
-ledger.py — persistence for open positions, closed trades, and the funding
+ledger.py: persistence for open positions, closed trades, and the funding
 ledger, so --live-paper can be stopped and restarted without losing state.
 
 Storage is a single JSON file (data_store/ledger.json). This is a paper
-sim, not a production trading system — JSON is plenty and stays human
+sim, not a production trading system: JSON is plenty and stays human
 readable, which matters when you're learning.
 """
 
@@ -50,4 +50,4 @@ def save(open_positions: list[Position], closed_positions: list[Position]):
     tmp_path = config.LEDGER_FILE + ".tmp"
     with open(tmp_path, "w") as f:
         json.dump(raw, f, indent=2)
-    os.replace(tmp_path, config.LEDGER_FILE)  # atomic — never leaves a half-written file
+    os.replace(tmp_path, config.LEDGER_FILE)  # atomic: never leaves a half-written file

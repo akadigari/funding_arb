@@ -1,17 +1,17 @@
 """
-simulator.py — the paper engine.
+simulator.py: the paper engine.
 
 Two modes, both driving the SAME position math (position.py) and the SAME
 entry/exit gates (signals.py):
 
-  * backtest(months)   — replay historical funding + price data over the
+  * backtest(months):   replay historical funding + price data over the
                           past N months, all at once, and report what the
                           strategy would have earned. Fast, good first read.
-  * live_paper(...)     — poll real funding/prices on a loop, accrue for
+  * live_paper(...):    poll real funding/prices on a loop, accrue for
                           real, persist state across restarts. The honest
                           forward test (Section 8 of the spec).
 
-Neither mode EVER places a real order — both only read market data.
+Neither mode EVER places a real order. Both only read market data.
 """
 
 from __future__ import annotations
@@ -58,7 +58,7 @@ def try_open(symbol: str, funding_now: dict, history: list[dict], spot_price: fl
     if overshoot > 0.25:
         log(f"  !! SIZING WARNING: contract rounding moved actual notional "
             f"${pos.perp_notional:,.2f} vs requested ${notional:,.2f} "
-            f"({overshoot*100:.0f}% off) — contracts are coarse relative to this notional.")
+            f"({overshoot*100:.0f}% off): contracts are coarse relative to this notional.")
     return pos
 
 
@@ -66,7 +66,7 @@ def try_close(pos: Position, funding_now_rate: float, spot_price: float, mark_pr
               now_ms: int, log=print, pre_close=None) -> bool:
     """
     pre_close: optional callable run once we KNOW the position is closing but
-    before Position.close() — live-paper uses it to credit funding settled
+    before Position.close(). Live-paper uses it to credit funding settled
     since the last full epoch, so sub-8h holds don't close with $0 funding.
     """
     if pos.liquidated:
@@ -94,10 +94,10 @@ def check_liquidation(pos: Position, price: float, log=print) -> float:
     liq_pct = pos.price_to_liquidation_pct(price)
     if liq_pct < config.LIQ_ALERT_THRESHOLD_PCT:
         log(f"  !! ALERT: {config.base_asset(pos.symbol)} liq distance {liq_pct:.1f}% "
-            f"< {config.LIQ_ALERT_THRESHOLD_PCT}% — rebalance needed (move spot gains to perp margin)")
+            f"< {config.LIQ_ALERT_THRESHOLD_PCT}%: rebalance needed (move spot gains to perp margin)")
     if liq_pct <= 0 and not pos.liquidated:
         pos.mark_liquidated()
-        log(f"  !!! LIQUIDATED: {config.base_asset(pos.symbol)} — ${config.LIQUIDATION_FEE:.2f} fee simulated")
+        log(f"  !!! LIQUIDATED: {config.base_asset(pos.symbol)} (${config.LIQUIDATION_FEE:.2f} fee simulated)")
     return liq_pct
 
 
@@ -105,7 +105,7 @@ def process_epoch(pos: Position, funding_rate: float, spot_price: float, mark_pr
                    epoch_ms: int, log=print, high_price: float | None = None):
     """
     One funding epoch for one open position: accrue funding, check liq, MTM.
-    high_price (backtest): the intra-epoch mark HIGH — a spike that touched
+    high_price (backtest): the intra-epoch mark HIGH. A spike that touched
     the liquidation price mid-epoch liquidates even if the close recovered.
     """
     event = pos.accrue_funding(funding_rate, epoch_ms, cur_mark=mark_price)
@@ -147,7 +147,7 @@ def backtest(months: int = 3, notional: float = None, leverage: int = None, log=
             continue
 
         # Kraken's spot OHLC endpoint only serves the most recent ~720 candles
-        # and IGNORES `since` beyond that — with 1h candles a "3-month" backtest
+        # and IGNORES `since` beyond that, so with 1h candles a "3-month" backtest
         # silently becomes a 30-day one. Pick the coarsest-necessary timeframe
         # so 720 candles actually span the requested window.
         window_days = months * 30
@@ -177,7 +177,7 @@ def backtest(months: int = 3, notional: float = None, leverage: int = None, log=
         covered_days = (max(max(spot_by_ts), max(mark_by_ts)) - actual_start) / (24 * 60 * 60 * 1000)
         if covered_days < window_days * 0.9:
             log(f"  !! COVERAGE WARNING: price data spans only {covered_days:.0f} of the "
-                f"requested {window_days} days ({timeframe} candles) — funding epochs "
+                f"requested {window_days} days ({timeframe} candles). Funding epochs "
                 f"outside that range are skipped, so this is effectively a {covered_days:.0f}-day backtest.")
         else:
             log(f"  price coverage: {covered_days:.0f} days of {timeframe} candles for a {window_days}-day window")
@@ -189,7 +189,7 @@ def backtest(months: int = 3, notional: float = None, leverage: int = None, log=
         open_pos: Position | None = None
 
         # NOTE on timing: epochs are stamped at their bucket END (data.py), so
-        # at ts every hourly rate inside fr is already settled — the entry
+        # at ts every hourly rate inside fr is already settled, so the entry
         # gate below consumes only trailing data, no lookahead.
         for i, fr in enumerate(funding_epochs):
             ts = fr["timestamp_ms"]
@@ -229,7 +229,7 @@ def _fetch_ohlcv_paginated(ex, symbol: str, since_ms: int, timeframe: str = "1h"
     """
     Page forward with `since` until we reach "now", deduping by timestamp.
     NOTE: Kraken SPOT ignores `since` beyond its most-recent-720-candles cap,
-    so pagination can't reach further back there — the backtest compensates
+    so pagination can't reach further back there. The backtest compensates
     by choosing a coarse-enough timeframe (see the caller) and reports the
     actual coverage it got.
     """
@@ -273,14 +273,14 @@ def _backfill_funding(pos: Position, spot_price: float, mark_price: float,
     trailing-window guess per poll (which permanently drops any gap longer
     than 8h), we replay the venue's ACTUAL settled history.
 
-    include_partial: also accrue a final sub-8-settlement chunk — used right
+    include_partial: also accrue a final sub-8-settlement chunk, used right
     before closing, so a position held <8h doesn't exit with $0 funding.
     """
     anchor_ms = pos.funding_ledger[-1].timestamp_ms if pos.funding_ledger else pos.entry_time_ms
     try:
         hourly = data._fetch_hourly_funding(pos.symbol, since_ms=anchor_ms)
     except (ccxt.NetworkError, ccxt.ExchangeError) as exc:
-        log(f"  !! funding backfill failed for {pos.symbol}: {exc.__class__.__name__} — will retry next cycle")
+        log(f"  !! funding backfill failed for {pos.symbol}: {exc.__class__.__name__} (will retry next cycle)")
         return
     rows = [h for h in hourly if h["timestamp_ms"] > anchor_ms]
 
@@ -310,7 +310,7 @@ def live_paper_step(state: dict, notional: float, leverage: int, log=print) -> d
         try:
             snap = data.fetch_snapshot(symbol)
         except (ccxt.NetworkError, ccxt.ExchangeError) as exc:
-            log(f"  !! data fetch failed for {symbol}: {exc.__class__.__name__} — skipping this cycle")
+            log(f"  !! data fetch failed for {symbol}: {exc.__class__.__name__} (skipping this cycle)")
             continue
 
         rate = snap["funding"]["funding_rate"]
@@ -328,7 +328,7 @@ def live_paper_step(state: dict, notional: float, leverage: int, log=print) -> d
             continue
 
         # Replay all fully-settled epochs since the last ledger event (zero
-        # on a tight poll loop, several after downtime — nothing is dropped).
+        # on a tight poll loop, several after downtime; nothing is dropped).
         _backfill_funding(pos, spot_price, mark_price, log=log)
 
         # Liquidation can't wait for the next epoch boundary: check the
@@ -339,7 +339,7 @@ def live_paper_step(state: dict, notional: float, leverage: int, log=print) -> d
         closed = try_close(
             pos, rate, spot_price, mark_price, now_ms, log=log,
             # Right before the close executes, credit whatever settled hours
-            # haven't formed a full epoch yet — sub-8h holds earn their funding.
+            # haven't formed a full epoch yet, so sub-8h holds earn their funding.
             pre_close=lambda p: _backfill_funding(p, spot_price, mark_price,
                                                    include_partial=True, log=log),
         )

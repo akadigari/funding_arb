@@ -1,5 +1,5 @@
 """
-metrics.py — aggregate stats across closed (and open) positions.
+metrics.py: aggregate stats across closed (and open) positions.
 
 Section 7 of the spec: this is what "it works" looks like, or doesn't.
 """
@@ -28,7 +28,7 @@ def summarize(closed: list[Position]) -> dict:
     )
     holding_days = [p.holding_days for p in closed if p.holding_days is not None]
 
-    # Aggregate annualized ROI weighted by DOLLAR-DAYS of capital deployed —
+    # Aggregate annualized ROI weighted by DOLLAR-DAYS of capital deployed:
     # a plain mean of per-trade annualized figures lets one lucky 8-hour
     # trade (annualized x1095) drown out a month-long grind. This is the
     # number the verdict gates on.
@@ -63,7 +63,7 @@ def verdict(summary: dict) -> str:
     didn't dominate the ledger.
     """
     if summary["count"] == 0:
-        return "NO DATA — no trades closed yet."
+        return "NO DATA: no trades closed yet."
 
     reasons = []
     ok = True
@@ -80,7 +80,7 @@ def verdict(summary: dict) -> str:
         ok = False
         reasons.append(f"got within {summary['max_liq_proximity_low']:.1f}% of liquidation at least once")
 
-    # Flips normalized by funding EPOCHS, not trade count — a 60-epoch trade
+    # Flips normalized by funding EPOCHS, not trade count: a 60-epoch trade
     # with 3 flips is healthier than three 2-epoch trades with 1 flip each.
     flip_fraction = (
         summary["total_funding_flips"] / summary["total_funding_events"]
@@ -88,12 +88,12 @@ def verdict(summary: dict) -> str:
     )
     if flip_fraction > 0.15:
         ok = False
-        reasons.append(f"funding flipped sign in {flip_fraction*100:.0f}% of epochs — "
+        reasons.append(f"funding flipped sign in {flip_fraction*100:.0f}% of epochs: "
                        "this may be a compressed/choppy-funding regime artifact")
 
     if summary["total_fees_paid"] > summary["total_funding_captured"]:
         ok = False
-        reasons.append("fees paid exceeded funding captured — churn ate the edge")
+        reasons.append("fees paid exceeded funding captured: churn ate the edge")
 
     if ok:
         return (f"LOOKS LIKE A REAL EDGE: {summary['win_rate']*100:.0f}% win rate, "

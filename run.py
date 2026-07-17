@@ -1,5 +1,5 @@
 """
-run.py — entrypoint. This is PAPER-ONLY: it never places a real order, only
+run.py: entrypoint. This is PAPER-ONLY: it never places a real order, only
 reads public market data via ccxt and simulates fills/fees/funding locally.
 
 Usage:
@@ -54,7 +54,7 @@ def main():
             )
             console.print(build_display(state["open"], state["closed"]))
         except KeyboardInterrupt:
-            console.print("\n[bold]Stopped. State saved to data_store/ledger.json — resume anytime with --live-paper.[/bold]")
+            console.print("\n[bold]Stopped. State saved to data_store/ledger.json. Resume anytime with --live-paper.[/bold]")
 
 
 if __name__ == "__main__":

@@ -1,5 +1,5 @@
 """
-data.py — thin ccxt wrappers for prices and funding.
+data.py: thin ccxt wrappers for prices and funding.
 
 Everything here is READ-ONLY. No API key is used or needed; ccxt's public
 endpoints are enough for funding rates, funding history, and tickers.
@@ -7,7 +7,7 @@ endpoints are enough for funding rates, funding history, and tickers.
 Two exchanges, both Kraken (see config.py for why): spot prices come from
 Kraken spot, perp price + funding come from Kraken Futures. Kraken Futures
 reports funding HOURLY, so this module aggregates 8 consecutive hourly
-rates into one 8h epoch before handing data to the rest of the codebase —
+rates into one 8h epoch before handing data to the rest of the codebase:
 everything downstream (position.py, signals.py) just sees "one funding
 event per FUNDING_EPOCH_HOURS", exactly like the spec describes.
 """
@@ -55,11 +55,11 @@ def _aggregate_hourly_to_epochs(hourly: list[dict], epoch_hours: int = None) -> 
     intra-bucket mark drift).
 
     Two subtleties this handles explicitly:
-      * Each epoch is stamped at its bucket END (start + 8h) — the moment all
+      * Each epoch is stamped at its bucket END (start + 8h): the moment all
         of its hourly settlements are known. Stamping at the start would give
         a backtest up to 7h of future information at decision time.
       * Edge buckets (the window's first/last) usually hold fewer than 8
-        hourly rows. Their sum is a per-k-hours rate, not per-8h — comparing
+        hourly rows. Their sum is a per-k-hours rate, not per-8h: comparing
         it raw against 8h-calibrated thresholds understates funding. We scale
         partial buckets to an 8h equivalent and report `n_hours` so callers
         can tell full epochs from extrapolated ones.
@@ -87,7 +87,7 @@ def _fetch_hourly_funding(symbol: str, since_ms: int, limit: int = 1000) -> list
     Fetch ALL hourly funding settlements since `since_ms`, paginating forward.
 
     ccxt's krakenfutures keeps the OLDEST `limit` rows after `since` and
-    silently drops the newest — so a single un-paginated call over a long
+    silently drops the newest, so a single un-paginated call over a long
     window loses the most recent months. We page with a since-cursor until
     a batch comes back short, deduping by timestamp.
     """
@@ -142,7 +142,7 @@ def fetch_funding_history(symbol: str, days: int = 8, limit: int = 1000) -> list
     Return recent funding-rate history as SETTLED 8h epochs, oldest first:
     [{"timestamp_ms" (bucket end), "funding_rate" (8h equiv), "n_hours"}, ...]
 
-    The trailing in-progress bucket (end still in the future) is dropped —
+    The trailing in-progress bucket (end still in the future) is dropped:
     gates should only ever see completed epochs.
     """
     ex = get_perp_exchange()

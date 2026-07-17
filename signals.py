@@ -1,5 +1,5 @@
 """
-signals.py — entry and exit gates.
+signals.py: entry and exit gates.
 
 This is the "should I open/close a position" logic, kept separate from
 position math (position.py) and execution (simulator.py) so the rules can
@@ -53,7 +53,7 @@ def breakeven_days(round_trip_cost_usd: float, funding_rate_8h: float, perp_noti
     """
     Section 4.6: how many days of funding at the CURRENT rate does it take
     to pay back the round-trip fees? None if funding_rate_8h <= 0 (never
-    breaks even by holding — funding is paying you nothing or draining you).
+    breaks even by holding: funding is paying you nothing or draining you).
     """
     if funding_rate_8h <= 0 or perp_notional <= 0:
         return None
@@ -87,7 +87,7 @@ def evaluate_entry(symbol: str, funding_now: dict, history: list[dict], notional
         f"(need > {config.ENTRY_MIN_FUNDING_8H*100:.4f}%)"
     )
 
-    # Round-trip cost estimate — same contract arithmetic Position.open_new
+    # Round-trip cost estimate: same contract arithmetic Position.open_new
     # uses, so the pre-trade break-even matches what the position will
     # actually pay (a hand-waved contract count here can flip the gate).
     contract_size = config.CONTRACT_SIZE.get(symbol, 1.0)

@@ -1,9 +1,9 @@
 """
-position.py — the Position dataclass: everything about one open (or closed)
+position.py: the Position dataclass: everything about one open (or closed)
 delta-neutral trade (long spot + short perp).
 
 This is where Section 4 of the spec (the math) lives. The funding ledger
-(4.3) is the product — read that method first if you're new to this file.
+(4.3) is the product. Read that method first if you're new to this file.
 """
 
 from __future__ import annotations
@@ -60,7 +60,7 @@ class Position:
     close_reason: str = ""
 
     # ------------------------------------------------------------------
-    # 4.1 / 4.2 — construction helper
+    # 4.1 / 4.2: construction helper
     # ------------------------------------------------------------------
     @classmethod
     def open_new(cls, symbol: str, notional: float, spot_price: float, mark_price: float,
@@ -102,7 +102,7 @@ class Position:
         return config.CONTRACT_SIZE.get(self.symbol, 1.0)
 
     # ------------------------------------------------------------------
-    # 4.3 — funding accrual (THE core loop; this ledger is the product)
+    # 4.3: funding accrual (THE core loop; this ledger is the product)
     # ------------------------------------------------------------------
     def accrue_funding(self, funding_rate: float, timestamp_ms: int,
                        cur_mark: float | None = None) -> FundingEvent:
@@ -112,7 +112,7 @@ class Position:
           funding_rate < 0 (shorts pay longs)  -> WE PAY      -> payment is NEGATIVE
 
         Real venues charge funding on the CURRENT mark value of the position
-        (contracts x contract_size x mark), not the entry-time notional — pass
+        (contracts x contract_size x mark), not the entry-time notional. Pass
         cur_mark when you have it. Falls back to entry notional if not given.
         """
         live_notional = (
@@ -138,7 +138,7 @@ class Position:
         return event
 
     # ------------------------------------------------------------------
-    # 4.4 — mark-to-market (proves delta-neutrality / catches basis drift)
+    # 4.4: mark-to-market (proves delta-neutrality / catches basis drift)
     # ------------------------------------------------------------------
     def mark_to_market(self, cur_spot: float, cur_mark: float) -> dict:
         spot_pnl = self.spot_qty * (cur_spot - self.entry_spot)
@@ -154,7 +154,7 @@ class Position:
         }
 
     # ------------------------------------------------------------------
-    # 4.7 — liquidation distance for the short leg (isolated margin)
+    # 4.7: liquidation distance for the short leg (isolated margin)
     # ------------------------------------------------------------------
     def _funding_drain_pct(self) -> float:
         """
@@ -212,16 +212,16 @@ class Position:
         """
         The cash the trade actually ties up: the full spot purchase PLUS the
         perp margin (notional / leverage). ROI must divide by this, not by
-        the hedged notional — dividing by notional alone inflates ROI ~1.5x
+        the hedged notional: dividing by notional alone inflates ROI ~1.5x
         at 2x leverage.
         """
         return self.spot_qty * self.entry_spot + self.perp_notional / self.leverage
 
     # ------------------------------------------------------------------
-    # 4.5 — exit
+    # 4.5: exit
     # ------------------------------------------------------------------
     def close(self, cur_spot: float, cur_mark: float, exit_time_ms: int, reason: str):
-        # A liquidated short is seized AT the liquidation price — isolated
+        # A liquidated short is seized AT the liquidation price: isolated
         # margin caps the perp loss there. Marking it at whatever the price
         # was when we noticed would let the loss exceed the posted margin.
         # The $10 liquidation fee replaces the normal perp exit fee.

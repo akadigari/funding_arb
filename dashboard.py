@@ -1,5 +1,5 @@
 """
-dashboard.py — rich terminal view of open positions, the funding ledger,
+dashboard.py: rich terminal view of open positions, the funding ledger,
 running P&L, and alerts. Modeled after funding_scanner.py's style.
 """
 
@@ -95,7 +95,7 @@ def build_alerts(open_positions: list[Position]) -> Text | None:
     lines = []
     for p in open_positions:
         if p.last_liq_pct < config.LIQ_ALERT_THRESHOLD_PCT:
-            lines.append(f"  ⚠ {config.base_asset(p.symbol)}: liq distance {p.last_liq_pct:.1f}% — rebalance needed")
+            lines.append(f"  ⚠ {config.base_asset(p.symbol)}: liq distance {p.last_liq_pct:.1f}%, rebalance needed")
         if p.liquidated:
             lines.append(f"  !!! {config.base_asset(p.symbol)}: LIQUIDATED")
     if not lines:
@@ -108,7 +108,7 @@ def build_alerts(open_positions: list[Position]) -> Text | None:
 
 def build_display(open_positions: list[Position], closed_positions: list[Position]) -> Group:
     header = Text()
-    header.append(f"  FUNDING-ARB PAPER SIM — {datetime.now(timezone.utc):%Y-%m-%d %H:%M:%S UTC}\n", style="bold cyan")
+    header.append(f"  FUNDING-ARB PAPER SIM: {datetime.now(timezone.utc):%Y-%m-%d %H:%M:%S UTC}\n", style="bold cyan")
     header.append(f"  {config.PRICE_FEED_NOTE}\n", style="italic dim")
 
     parts = [header, build_positions_table(open_positions)]
