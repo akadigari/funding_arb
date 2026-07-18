@@ -1,4 +1,4 @@
-# funding_arb: funding-rate arbitrage paper simulator
+# funding_arb: funding-rate arbitrage simulator
 
 ## What it does
 
@@ -17,7 +17,7 @@ holding the short side collects that fee over and over, while the price
 risk is canceled out by holding the spot coin too. That collected funding,
 after fees, is the "edge" this tool is trying to measure.
 
-**This is a PAPER simulator only.** It never places a real order anywhere.
+**This tool only simulates.** It never places a real order anywhere.
 Every function in this project only reads public market prices; there is no
 code path that can send an order to an exchange.
 
@@ -29,7 +29,7 @@ code path that can send an order to an exchange.
   Kraken's fee schedule for execution, but Binance's global site blocks US
   IP addresses (HTTP 451) and Binance.US doesn't offer perpetual futures to
   US retail traders at all. So this project reads live data straight from
-  Kraken end to end, which actually makes the paper numbers more honest:
+  Kraken end to end, which actually makes the simulated numbers more honest:
   there's no mismatch between where the data comes from and where a real
   trade would happen.
 - Kraken pays out funding every hour, not every 8 hours like some other
@@ -51,7 +51,7 @@ code path that can send an order to an exchange.
 - Two ways to run it: `--backtest` replays real historical Kraken data over
   the past N months all at once, so you get a fast first read on whether
   the idea would have worked. `--live-paper` polls live data on a loop and
-  paper-trades forward in real time, saving state to disk so you can stop
+  simulates trades forward in real time, saving state to disk so you can stop
   and restart without losing track of open positions.
 
 ## Quick start
@@ -112,7 +112,7 @@ run.py        command-line entry point; --backtest or --live-paper
    confirmed. Check it against Kraken's live contract-spec page before
    sizing any position for real. The fee model (a flat fee per contract)
    only makes sense if the contract size is right.
-2. **Paper only, always.** No API keys are used anywhere in this project,
+2. **Simulation only, always.** No API keys are used anywhere in this project,
    and there is no code path that can place a real order. Both
    `--backtest` and `--live-paper` only read public market data and
    simulate fills, fees, and funding locally.
