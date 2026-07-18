@@ -1,5 +1,5 @@
 """
-simulator.py: the paper engine.
+simulator.py: the sim engine.
 
 Two modes, both driving the SAME position math (position.py) and the SAME
 entry/exit gates (signals.py):
@@ -7,7 +7,7 @@ entry/exit gates (signals.py):
   * backtest(months):   replay historical funding + price data over the
                           past N months, all at once, and report what the
                           strategy would have earned. Fast, good first read.
-  * live_paper(...):    poll real funding/prices on a loop, accrue for
+  * live_sim(...):    poll real funding/prices on a loop, accrue for
                           real, persist state across restarts. The honest
                           forward test (Section 8 of the spec).
 
@@ -66,7 +66,7 @@ def try_close(pos: Position, funding_now_rate: float, spot_price: float, mark_pr
               now_ms: int, log=print, pre_close=None) -> bool:
     """
     pre_close: optional callable run once we KNOW the position is closing but
-    before Position.close(). Live-paper uses it to credit funding settled
+    before Position.close(). Live-sim uses it to credit funding settled
     since the last full epoch, so sub-8h holds don't close with $0 funding.
     """
     if pos.liquidated:
@@ -129,7 +129,7 @@ def backtest(months: int = 3, notional: float = None, leverage: int = None, log=
     """
     Replay funding_rate_history + OHLCV closes over the past `months` for
     each symbol in the universe, running the exact same entry/exit gates
-    and position math as live-paper would. Single-position-at-a-time per
+    and position math as live-sim would. Single-position-at-a-time per
     symbol (opens when the gate passes, holds until the exit gate fires).
     """
     notional = notional or config.DEFAULT_NOTIONAL_USD
@@ -262,13 +262,13 @@ def _nearest_price(price_by_ts: dict, ts: int, tolerance_ms: int = 4 * 60 * 60 *
 
 
 # ----------------------------------------------------------------------------
-# Live-paper mode
+# Live-sim mode
 # ----------------------------------------------------------------------------
 def _backfill_funding(pos: Position, spot_price: float, mark_price: float,
                        include_partial: bool = False, log=print):
     """
     Credit every hourly funding settlement since the position's last ledger
-    event, grouped into 8-settlement epochs. This is how live-paper stays
+    event, grouped into 8-settlement epochs. This is how live-sim stays
     honest across restarts, laptop sleeps, and poll jitter: instead of one
     trailing-window guess per poll (which permanently drops any gap longer
     than 8h), we replay the venue's ACTUAL settled history.
@@ -302,7 +302,7 @@ def _backfill_funding(pos: Position, spot_price: float, mark_price: float,
             f"cum=${event.cumulative_usd:+.2f}")
 
 
-def live_paper_step(state: dict, notional: float, leverage: int, log=print) -> dict:
+def live_sim_step(state: dict, notional: float, leverage: int, log=print) -> dict:
     """One polling iteration across the whole universe. Mutates & returns state."""
     open_by_symbol = {p.symbol: p for p in state["open"]}
 
@@ -351,7 +351,7 @@ def live_paper_step(state: dict, notional: float, leverage: int, log=print) -> d
     return state
 
 
-def live_paper(notional: float = None, leverage: int = None, poll_seconds: int = 300,
+def live_sim(notional: float = None, leverage: int = None, poll_seconds: int = 300,
                 max_iterations: int | None = None, log=print):
     notional = notional or config.DEFAULT_NOTIONAL_USD
     leverage = leverage or config.DEFAULT_LEVERAGE
@@ -360,8 +360,8 @@ def live_paper(notional: float = None, leverage: int = None, poll_seconds: int =
 
     i = 0
     while max_iterations is None or i < max_iterations:
-        log(f"\n=== live-paper poll @ {datetime.now(timezone.utc):%Y-%m-%d %H:%M:%S} UTC ===")
-        state = live_paper_step(state, notional, leverage, log=log)
+        log(f"\n=== live-sim poll @ {datetime.now(timezone.utc):%Y-%m-%d %H:%M:%S} UTC ===")
+        state = live_sim_step(state, notional, leverage, log=log)
         i += 1
         if max_iterations is None or i < max_iterations:
             time.sleep(poll_seconds)

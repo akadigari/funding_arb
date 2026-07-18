@@ -1,8 +1,8 @@
 """
 ledger.py: persistence for open positions, closed trades, and the funding
-ledger, so --live-paper can be stopped and restarted without losing state.
+ledger, so --live-sim can be stopped and restarted without losing state.
 
-Storage is a single JSON file (data_store/ledger.json). This is a paper
+Storage is a single JSON file (data_store/ledger.json). This is a
 sim, not a production trading system: JSON is plenty and stays human
 readable, which matters when you're learning.
 """

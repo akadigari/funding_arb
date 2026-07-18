@@ -1,5 +1,5 @@
 """
-config.py: every tunable number for the funding-arb paper simulator lives here.
+config.py: every tunable number for the funding-arb sim simulator lives here.
 
 Nothing in this file talks to the network or does math. It's just the
 "rulebook": which coins we trade, what Kraken US actually charges, and the
@@ -28,7 +28,7 @@ def base_asset(symbol: str) -> str:
 # retail). So this sim reads directly from KRAKEN: spot prices from Kraken
 # spot, and perp price/funding from Kraken Futures (ccxt id "krakenfutures",
 # the same infra Kraken US perps run on). This sidesteps the feed/execution
-# mismatch entirely: the paper numbers already match the real venue.
+# mismatch entirely: the sim numbers already match the real venue.
 #
 # Kraken Futures settles funding HOURLY (not in native 8h buckets like
 # Binance). We sum 8 consecutive hourly rates into one 8h epoch in data.py
@@ -96,11 +96,11 @@ BASIS_DRIFT_EXIT_PCT = 0.01         # exit if |net_price_pnl| / notional exceeds
 # Needs to be large enough that rounding to whole contracts (0.1 BTC each,
 # ~$6k notional at $60k BTC) doesn't overshoot the target badly. At $1,000
 # a single minimum contract would be a 6x overshoot (see CONTRACT_SIZE note).
-DEFAULT_NOTIONAL_USD = 10_000.0   # target notional per paper position
+DEFAULT_NOTIONAL_USD = 10_000.0   # target notional per sim position
 
 # ----------------------------------------------------------------------------
 # Persistence: anchored to this module's directory, NOT the cwd, so
-# restarting --live-paper from a different directory finds the same ledger
+# restarting --live-sim from a different directory finds the same ledger
 # instead of silently starting a fresh one (abandoning open positions).
 # ----------------------------------------------------------------------------
 import os as _os

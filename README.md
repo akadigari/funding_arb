@@ -50,7 +50,7 @@ code path that can send an order to an exchange.
   perp prices moving apart more than expected: "basis drift").
 - Two ways to run it: `--backtest` replays real historical Kraken data over
   the past N months all at once, so you get a fast first read on whether
-  the idea would have worked. `--live-paper` polls live data on a loop and
+  the idea would have worked. `--live-sim` polls live data on a loop and
   simulates trades forward in real time, saving state to disk so you can stop
   and restart without losing track of open positions.
 
@@ -62,12 +62,12 @@ python3 -m pip install -r requirements.txt
 
 python3 run.py --backtest --months 3
 
-python3 run.py --live-paper --poll-seconds 300 --iterations 5   # bounded test run, stops after 5 polls
-python3 run.py --live-paper --poll-seconds 300                  # runs until you press Ctrl+C
+python3 run.py --live-sim --poll-seconds 300 --iterations 5   # bounded test run, stops after 5 polls
+python3 run.py --live-sim --poll-seconds 300                  # runs until you press Ctrl+C
 ```
 
 Both modes print a table dashboard at the end (backtest) or after every poll
-(live-paper): open positions, recent funding payments, running P&L, and a
+(live-sim): open positions, recent funding payments, running P&L, and a
 plain pass/fail verdict on whether the strategy looks like a real edge.
 
 ## Files
@@ -81,17 +81,17 @@ signals.py    the entry and exit rules, kept separate so they're easy to
               read and test on their own
 position.py   the math for one open trade: funding added up over time,
               mark-to-market check, distance to liquidation
-simulator.py  the two run modes: backtest() and live_paper(), both call
+simulator.py  the two run modes: backtest() and live_sim(), both call
               the same position/signals code, so the numbers mean the same
               thing either way
 ledger.py     saves and loads open/closed positions to
-              data_store/ledger.json, so live-paper survives being stopped
+              data_store/ledger.json, so live-sim survives being stopped
               and restarted
 metrics.py    turns a batch of closed trades into a summary and a pass/fail
               verdict on whether this looks like a real edge
 dashboard.py  builds the terminal tables (positions, funding ledger,
               alerts, metrics) using the `rich` library
-run.py        command-line entry point; --backtest or --live-paper
+run.py        command-line entry point; --backtest or --live-sim
 ```
 
 ## Requirements
@@ -114,7 +114,7 @@ run.py        command-line entry point; --backtest or --live-paper
    only makes sense if the contract size is right.
 2. **Simulation only, always.** No API keys are used anywhere in this project,
    and there is no code path that can place a real order. Both
-   `--backtest` and `--live-paper` only read public market data and
+   `--backtest` and `--live-sim` only read public market data and
    simulate fills, fees, and funding locally.
 3. Kraken settles funding hourly instead of the 8-hour cycle this strategy
    is built around, so this tool sums 8 hourly rates into one epoch. That's

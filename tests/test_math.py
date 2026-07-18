@@ -1,6 +1,6 @@
 """
 tests/test_math.py: Section 8 validation: prove the math before trusting
-any backtest/live-paper output.
+any backtest/live-sim output.
 
 Run with:  python -m pytest funding_arb/tests/ -v
        or:  python -m unittest discover -s funding_arb/tests

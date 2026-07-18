@@ -108,7 +108,7 @@ def build_alerts(open_positions: list[Position]) -> Text | None:
 
 def build_display(open_positions: list[Position], closed_positions: list[Position]) -> Group:
     header = Text()
-    header.append(f"  FUNDING-ARB PAPER SIM: {datetime.now(timezone.utc):%Y-%m-%d %H:%M:%S UTC}\n", style="bold cyan")
+    header.append(f"  FUNDING-ARB SIM: {datetime.now(timezone.utc):%Y-%m-%d %H:%M:%S UTC}\n", style="bold cyan")
     header.append(f"  {config.PRICE_FEED_NOTE}\n", style="italic dim")
 
     parts = [header, build_positions_table(open_positions)]
